@@ -253,17 +253,14 @@ main{
     ),
     url("you-live-everyday-and-die-once.jpg"),
     url("boredom-why-nothing-is-ever-enough.png");
-
   background-position:
     center,
     78% center,
     94% center;
-
   background-size:
     cover,
     auto 95%,
     auto 95%;
-
   background-repeat:no-repeat;
   filter:blur(7px);
   opacity:.65;
@@ -356,6 +353,176 @@ main{
   cursor:not-allowed;
   transform:none;
 }
+
+/* FEATURED BOOK */
+
+.featured-section{
+  padding-top:38px;
+}
+
+.featured-card{
+  min-height:330px;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:18px;
+  border:1px solid #29392e;
+  background:
+    radial-gradient(ellipse at 80% 45%,#1c3925 0%,transparent 48%),
+    linear-gradient(115deg,#111813,#0c120e 70%);
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(180px,.65fr);
+  align-items:center;
+  padding:35px 45px;
+  gap:30px;
+}
+
+.featured-card:before{
+  content:"";
+  position:absolute;
+  width:320px;
+  height:320px;
+  right:5%;
+  top:0;
+  background:var(--green);
+  opacity:.09;
+  filter:blur(100px);
+  border-radius:50%;
+  z-index:-1;
+}
+
+.featured-content{
+  position:relative;
+  z-index:2;
+  max-width:570px;
+}
+
+.featured-label{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:var(--green);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.featured-label:before{
+  content:"";
+  width:22px;
+  height:1px;
+  background:var(--green);
+}
+
+.featured-content h2{
+  font-size:clamp(28px,3.3vw,43px);
+  letter-spacing:-1.5px;
+  line-height:1.12;
+  margin:20px 0 9px;
+  max-width:550px;
+}
+
+.featured-author{
+  color:#aab7ad;
+  font-size:13px;
+  margin-bottom:17px;
+}
+
+.featured-description{
+  color:#b6c2b9;
+  font-size:13px;
+  line-height:1.8;
+  max-width:470px;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.featured-bottom{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-top:22px;
+}
+
+.featured-price{
+  color:#e1e9e3;
+  font-size:13px;
+  font-weight:750;
+}
+
+.featured-button{
+  border:0;
+  border-radius:25px;
+  background:var(--green);
+  color:#071009;
+  padding:12px 21px;
+  font-size:12px;
+  font-weight:850;
+  transition:all .3s ease;
+}
+
+.featured-button:hover{
+  background:#56ed86;
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px #1ed76024;
+}
+
+.featured-art{
+  min-width:0;
+  min-height:255px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+.featured-art:before{
+  content:"";
+  position:absolute;
+  width:190px;
+  height:240px;
+  border-radius:50%;
+  background:#1ed760;
+  filter:blur(85px);
+  opacity:.12;
+}
+
+.featured-cover{
+  width:auto;
+  max-width:190px;
+  height:260px;
+  object-fit:contain;
+  border-radius:7px;
+  position:relative;
+  z-index:1;
+  box-shadow:15px 20px 35px #0009;
+  transform:rotate(2deg);
+  transition:transform .5s ease,box-shadow .5s ease;
+}
+
+.featured-card:hover .featured-cover{
+  transform:rotate(0) translateY(-6px) scale(1.025);
+  box-shadow:18px 25px 45px #000b;
+}
+
+.featured-placeholder{
+  width:170px;
+  height:230px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:linear-gradient(145deg,#25432e,#111a14);
+  color:var(--green);
+  font-size:35px;
+  font-weight:900;
+  box-shadow:15px 20px 35px #0009;
+}
+
+.featured-section.hidden{display:none}
 
 /* SECTIONS */
 
@@ -745,19 +912,25 @@ footer{
   .player{left:190px}
 
   .hero{padding:35px}
+
+  .featured-card{
+    padding:30px;
+    gap:15px;
+  }
+
+  .featured-cover{
+    max-width:160px;
+    height:230px;
+  }
 }
 
 /* MOBILE LAYOUT */
 
 @media(max-width:650px){
 
-  html{
-    scroll-padding-top:15px;
-  }
+  html{scroll-padding-top:15px}
 
-  body{
-    padding-bottom:145px;
-  }
+  body{padding-bottom:145px}
 
   main{
     margin:0;
@@ -787,9 +960,7 @@ footer{
 
   .logo,
   .nav-label,
-  .sidebar-note{
-    display:none;
-  }
+  .sidebar-note{display:none}
 
   .nav{
     display:grid;
@@ -875,14 +1046,8 @@ footer{
 
   .hero:before{
     inset:-10px;
-    background-position:
-      center,
-      70% center,
-      92% center;
-    background-size:
-      cover,
-      auto 85%,
-      auto 85%;
+    background-position:center,70% center,92% center;
+    background-size:cover,auto 85%,auto 85%;
     opacity:.6;
     filter:blur(6px);
   }
@@ -917,6 +1082,77 @@ footer{
   .primary-btn{
     font-size:12px;
     padding:12px 18px;
+  }
+
+  /* FEATURED BOOK */
+
+  .featured-section{padding-top:25px}
+
+  .featured-card{
+    min-height:0;
+    padding:24px 20px;
+    grid-template-columns:minmax(0,1fr) 105px;
+    gap:10px;
+    border-radius:14px;
+  }
+
+  .featured-content h2{
+    font-size:25px;
+    line-height:1.15;
+    letter-spacing:-.8px;
+    margin:14px 0 7px;
+  }
+
+  .featured-label{
+    font-size:8px;
+    letter-spacing:1.5px;
+  }
+
+  .featured-author{
+    font-size:10px;
+    margin-bottom:10px;
+  }
+
+  .featured-description{
+    font-size:11px;
+    line-height:1.6;
+    -webkit-line-clamp:3;
+  }
+
+  .featured-bottom{
+    gap:10px;
+    margin-top:14px;
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .featured-price{font-size:11px}
+
+  .featured-button{
+    padding:10px 14px;
+    font-size:10px;
+  }
+
+  .featured-art{
+    min-height:160px;
+  }
+
+  .featured-cover{
+    max-width:105px;
+    height:auto;
+    max-height:160px;
+  }
+
+  .featured-placeholder{
+    width:100px;
+    height:145px;
+    font-size:25px;
+  }
+
+  .featured-art:before{
+    width:100px;
+    height:120px;
+    filter:blur(50px);
   }
 
   /* SECTIONS */
@@ -992,7 +1228,6 @@ footer{
   }
 
   .book-price{font-size:10px}
-
   .book-type{font-size:9px}
 
   /* AUDIOBOOKS */
@@ -1015,7 +1250,7 @@ footer{
     height:24px;
   }
 
-  /* AUDIO PLAYER ABOVE NAVIGATION */
+  /* AUDIO PLAYER */
 
   .player{
     left:0;
@@ -1029,7 +1264,6 @@ footer{
   }
 
   .player-title{font-size:11px}
-
   .player-sub{font-size:9px}
 
   .player button{
@@ -1054,7 +1288,6 @@ footer{
   }
 
   .modal h3{font-size:18px}
-
   .modal p{font-size:11px}
 
   .modal .primary-btn{
@@ -1081,12 +1314,21 @@ footer{
   }
 
   .hero{padding:25px 18px}
-
   .hero h1{font-size:32px}
-
   .book-grid{gap:20px 11px}
-
   .nav a{font-size:9px}
+
+  .featured-card{
+    padding:20px 15px;
+    grid-template-columns:minmax(0,1fr) 85px;
+  }
+
+  .featured-content h2{font-size:22px}
+
+  .featured-cover{
+    max-width:85px;
+    max-height:135px;
+  }
 }
 
 /* REDUCED MOTION */
@@ -1230,6 +1472,40 @@ footer{
 
   </section>
 
+  <!-- FEATURED BOOK -->
+
+  <section class="featured-section hidden" id="featured-section">
+
+    <div class="featured-card">
+
+      <div class="featured-content">
+
+        <div class="featured-label">EDITOR'S PICK</div>
+
+        <h2 id="featured-title"></h2>
+
+        <div class="featured-author" id="featured-author"></div>
+
+        <p class="featured-description" id="featured-description"></p>
+
+        <div class="featured-bottom">
+
+          <span class="featured-price" id="featured-price"></span>
+
+          <button class="featured-button" id="featured-button" type="button">
+            Explore Book →
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="featured-art" id="featured-art"></div>
+
+    </div>
+
+  </section>
+
   <!-- COLLECTION -->
 
   <section class="section" id="explore">
@@ -1243,25 +1519,11 @@ footer{
 
     <div class="filters" id="filters">
 
-      <button class="filter active" data-genre="All" type="button">
-        All books
-      </button>
-
-      <button class="filter" data-genre="Personal Growth" type="button">
-        Personal growth
-      </button>
-
-      <button class="filter" data-genre="Psychology" type="button">
-        Psychology
-      </button>
-
-      <button class="filter" data-genre="Fiction" type="button">
-        Fiction
-      </button>
-
-      <button class="filter" data-genre="Business" type="button">
-        Business
-      </button>
+      <button class="filter active" data-genre="All" type="button">All books</button>
+      <button class="filter" data-genre="Personal Growth" type="button">Personal growth</button>
+      <button class="filter" data-genre="Psychology" type="button">Psychology</button>
+      <button class="filter" data-genre="Fiction" type="button">Fiction</button>
+      <button class="filter" data-genre="Business" type="button">Business</button>
 
     </div>
 
@@ -1608,6 +1870,67 @@ function makeBook(book,index=0){
 }
 
 
+/* FEATURED BOOK */
+
+function renderFeaturedBook(){
+
+  const section = document.getElementById("featured-section");
+
+  if(!books.length){
+
+    section.classList.add("hidden");
+    return;
+
+  }
+
+  // The first book is the newest published book
+  // because the Supabase catalogue is ordered by created_at.
+
+  const book = books[0];
+
+  document.getElementById("featured-title").textContent = book.title;
+
+  document.getElementById("featured-author").textContent =
+    `By ${book.author}`;
+
+  document.getElementById("featured-description").textContent =
+    book.description;
+
+  document.getElementById("featured-price").textContent =
+    formatPrice(book);
+
+  const art = document.getElementById("featured-art");
+
+  if(book.cover){
+
+    art.innerHTML = `
+      <img
+        class="featured-cover"
+        src="${escapeHTML(book.cover)}"
+        alt="${escapeHTML(book.title)} cover"
+        onerror="this.outerHTML='<div class=&quot;featured-placeholder&quot;>F&amp;C</div>'"
+      >
+    `;
+
+  }else{
+
+    art.innerHTML = `
+      <div class="featured-placeholder">F&amp;C</div>
+    `;
+
+  }
+
+  document.getElementById("featured-button").onclick = () => {
+
+    openBook(encodeURIComponent(String(book.id)));
+
+  };
+
+  section.classList.remove("hidden");
+
+}
+
+
 /* RENDER BOOKS */
 
 function renderBooks(){
@@ -1645,6 +1968,8 @@ function renderBooks(){
     ebooks.length
       ? ebooks.map((book,index) => makeBook(book,index)).join("")
       : `<div class="status">No ebooks are available yet.</div>`;
+
+  renderFeaturedBook();
 
   updateCart();
 
