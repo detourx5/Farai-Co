@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
+<title>Farai & Co. | Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#080b09;
+  --surface:#111713;
+  --surface2:#18211b;
+  --green:#b7f34a;
+  --text:#f4f7f2;
+  --muted:#9aa69b;
+  --border:#29352c;
+  --red:#ff7777;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+  padding:22px 6%;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:22px;font-weight:800}
+.logo span{color:var(--green)}
+header a{color:var(--muted);text-decoration:none;font-size:13px}
+main{width:min(1050px,90%);margin:45px auto}
+h1{font-size:30px;margin-bottom:8px}
+.subtitle{color:var(--muted);margin-top:0}
+.panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:25px;margin-top:25px;
+}
+input,button{
+  font:inherit;border-radius:9px;padding:13px;
+}
+input{
+  width:100%;background:#080e0a;color:white;
+  border:1px solid var(--border);margin:8px 0 15px;
+}
+label{font-size:13px;color:var(--muted)}
+button{
+  border:0;background:var(--green);color:#10160c;
+  font-weight:700;cursor:pointer;
+}
+button.secondary{background:var(--surface2);color:white;border:1px solid var(--border)}
+button.danger{background:#482323;color:#ffdada}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}
+#message{margin-top:15px;font-size:13px;color:var(--green);white-space:pre-wrap}
+.book{
+  display:grid;grid-template-columns:75px 1fr auto;
+  gap:16px;align-items:center;padding:15px 0;
+  border-bottom:1px solid var(--border);
+}
+.book img{
+  width:75px;height:100px;object-fit:cover;
+  border-radius:7px;background:var(--surface2);
+}
+.book h3{font-size:15px;margin:0 0 6px}
+.book p{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:11px;color:var(--green);margin-top:7px}
+#dashboardHeader{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+@media(max-width:550px){
+  main{margin:30px auto}
+  .panel{padding:18px}
+  .book{grid-template-columns:58px 1fr}
+  .book img{width:58px;height:80px}
+  .book .book-action{grid-column:2}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">Farai <span>&</span> Co.</div>
+  <a href="./index.html">← Back to bookstore</a>
+</header>
+
+<main>
+  <section id="loginSection">
+    <h1>Admin login</h1>
+    <p class="subtitle">Sign in to manage your bookstore.</p>
+
+    <div class="panel">
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" required autocomplete="username"
+               placeholder="Your admin email">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" required
+               autocomplete="current-password" placeholder="Your password">
+
+        <button type="submit" id="loginButton">Sign in</button>
+      </form>
+      <div id="message"></div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div id="dashboardHeader">
+      <div>
+        <h1>Bookstore dashboard</h1>
+        <p class="subtitle">Manage your published catalogue.</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="refreshButton">Refresh</button>
+        <button class="secondary" id="logoutButton">Sign out</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Your books</h2>
+      <p class="subtitle" id="bookCount">Loading catalogue...</p>
+      <div id="bookList"></div>
+    </div>
+    <div id="dashboardMessage"></div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://sjasmblwgseepcloahdr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3EQjW0YfFWoLeWoe5DQDOw_FtsT3RPm";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginSection = document.getElementById("loginSection");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const dashboardMessage = document.getElementById("dashboardMessage");
+
+function showMessage(text, isError = false) {
+  message.textContent = text;
+  message.style.color = isError ? "var(--red)" : "var(--green)";
+}
+
+function showDashboard() {
+  loginSection.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+}
+
+function showLogin() {
+  dashboard.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+}
+
+async function checkAdmin() {
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if (error || !user) {
+    showLogin();
+    return;
+  }
+
+  const { data, error: adminError } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminError || !data) {
+    await db.auth.signOut();
+    showLogin();
+    showMessage("This account is not authorised to access the admin dashboard.", true);
+    return;
+  }
+
+  showDashboard();
+  await loadBooks();
+}
+
+async function loadBooks() {
+  const list = document.getElementById("bookList");
+  const count = document.getElementById("bookCount");
+
+  list.textContent = "Loading books...";
+  dashboardMessage.textContent = "";
+
+  const { data, error } = await db
+    .from("books")
+    .select("id,title,author,cover_url,price,currency,genre,published,book_type")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load books: " + error.message;
+    count.textContent = "Catalogue unavailable";
+    return;
+  }
+
+  count.textContent = `${data.length} book(s) in your catalogue`;
+
+  if (!data.length) {
+    list.textContent = "No books found yet.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(book => {
+    const item = document.createElement("div");
+    item.className = "book";
+
+    const cover = document.createElement("img");
+    cover.src = book.cover_url || "";
+    cover.alt = book.title || "Book cover";
+
+    const info = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = book.title || "Untitled";
+    const author = document.createElement("p");
+    author.textContent = "By " + (book.author || "Unknown author");
+    const status = document.createElement("div");
+    status.className = "status";
+    status.textContent = book.published ? "Published" : "Unpublished";
+
+    info.append(title, author, status);
+
+    const action = document.createElement("div");
+    action.className = "book-action";
+    const price = document.createElement("p");
+    price.textContent = Number(book.price) > 0
+      ? `${book.currency || "USD"} ${book.price}`
+      : "Price not set";
+    action.append(price);
+
+    item.append(cover, info, action);
+    list.append(item);
+  });
+}
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  showMessage("Signing in...");
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  button.disabled = false;
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  await checkAdmin();
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+  showDashboard();
+  showLogin();
+  showMessage("You have signed out.");
+});
+
+document.getElementById("refreshButton").addEventListener("click", loadBooks);
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT" || !session) {
+    showLogin();
+  }
+});
+
+checkAdmin();
+</script>
+</body>
+</html>
