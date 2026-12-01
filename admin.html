@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b09">
 <title>Farai & Co. | Admin Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -20,91 +21,181 @@
   --red:#ff7777;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:20px 6%;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:20px 6%;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
 .logo{font-size:22px;font-weight:800}
 .logo span{color:var(--green)}
 header a{color:var(--muted);text-decoration:none;font-size:13px}
 main{width:min(1100px,90%);margin:40px auto}
 h1{font-size:30px;margin-bottom:7px}
 h2{font-size:20px}
-.subtitle{color:var(--muted);font-size:14px}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:25px;margin:22px 0}
-input,textarea,select,button{font:inherit;border-radius:8px;padding:13px}
-input,textarea,select{width:100%;background:#080e0a;color:white;border:1px solid var(--border);margin:8px 0 17px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:25px;
+  margin:22px 0;
+}
+input,textarea,select,button{
+  font:inherit;
+  border-radius:8px;
+  padding:13px;
+}
+input,textarea,select{
+  width:100%;
+  background:#080e0a;
+  color:white;
+  border:1px solid var(--border);
+  margin:8px 0 17px;
+}
+input[type="file"]{font-size:12px}
 textarea{min-height:120px;resize:vertical}
 label{font-size:13px;color:var(--muted)}
-button{border:0;background:var(--green);color:#10160c;font-weight:700;cursor:pointer}
-button.secondary{background:var(--surface2);color:white;border:1px solid var(--border)}
+button{
+  border:0;
+  background:var(--green);
+  color:#10160c;
+  font-weight:700;
+  cursor:pointer;
+}
+button.secondary{
+  background:var(--surface2);
+  color:white;
+  border:1px solid var(--border);
+}
 button.danger{background:#482323;color:#ffdada}
 button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .hidden{display:none!important}
-#message,#dashboardMessage{font-size:13px;margin-top:14px;white-space:pre-wrap}
+#message,#dashboardMessage{
+  font-size:13px;
+  margin-top:14px;
+  white-space:pre-wrap;
+  line-height:1.5;
+}
 #message{color:var(--green)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.book{display:grid;grid-template-columns:75px 1fr auto;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid var(--border)}
-.book img{width:75px;height:100px;object-fit:cover;border-radius:7px;background:var(--surface2)}
+.book{
+  display:grid;
+  grid-template-columns:75px 1fr auto;
+  gap:15px;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+}
+.book img{
+  width:75px;
+  height:100px;
+  object-fit:cover;
+  border-radius:7px;
+  background:var(--surface2);
+}
 .book h3{font-size:15px;margin:0 0 6px}
 .book p{font-size:12px;color:var(--muted);margin:4px 0}
 .status{font-size:11px;color:var(--green);margin-top:7px}
-.cover-preview{width:110px;height:145px;object-fit:cover;border-radius:8px;display:none;margin:10px 0}
-#dashboardHeader{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-@media(max-width:600px){.grid{grid-template-columns:1fr}main{margin:25px auto}.panel{padding:17px}.book{grid-template-columns:58px 1fr}.book img{width:58px;height:80px}.book .book-action{grid-column:2}}
+.cover-preview{
+  width:110px;
+  height:145px;
+  object-fit:cover;
+  border-radius:8px;
+  display:none;
+  margin:10px 0;
+}
+#dashboardHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.file-note{font-size:11px;color:var(--muted);margin-top:-10px;margin-bottom:17px}
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  main{margin:25px auto}
+  .panel{padding:17px}
+  .book{grid-template-columns:58px 1fr}
+  .book img{width:58px;height:80px}
+  .book .book-action{grid-column:2}
+}
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="logo">Farai <span>&</span> Co.</div>
   <a href="./index.html">← Back to bookstore</a>
 </header>
 
 <main>
+
+<!-- LOGIN -->
 <section id="loginSection">
   <h1>Admin login</h1>
   <p class="subtitle">Sign in to manage your bookstore.</p>
+
   <div class="panel">
     <form id="loginForm">
-      <label>Email address</label>
+      <label for="email">Email address</label>
       <input id="email" type="email" required autocomplete="username">
-      <label>Password</label>
+
+      <label for="password">Password</label>
       <input id="password" type="password" required autocomplete="current-password">
+
       <button type="submit" id="loginButton">Sign in</button>
     </form>
+
     <div id="message"></div>
   </div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
+
   <div id="dashboardHeader">
     <div>
       <h1>Bookstore dashboard</h1>
       <p class="subtitle">Manage your Farai & Co. catalogue.</p>
     </div>
+
     <div class="actions">
       <button class="secondary" id="refreshButton">Refresh</button>
       <button class="secondary" id="logoutButton">Sign out</button>
     </div>
   </div>
 
+  <!-- BOOK FORM -->
   <div class="panel">
+
     <h2 id="formHeading">Add a new book</h2>
-    <p class="subtitle">Enter the book details below.</p>
+    <p class="subtitle">Enter the details and upload your book files.</p>
 
     <form id="bookForm">
-      <label>Book title *</label>
+
+      <label for="title">Book title *</label>
       <input id="title" required placeholder="Enter book title">
 
-      <label>Author *</label>
+      <label for="author">Author *</label>
       <input id="author" required placeholder="Author's name">
 
-      <label>Description</label>
+      <label for="description">Book description</label>
       <textarea id="description" placeholder="Write a description of the book"></textarea>
 
       <div class="grid">
         <div>
-          <label>Genre</label>
+          <label for="genre">Genre</label>
           <select id="genre">
             <option>General</option>
             <option>Psychology</option>
@@ -119,8 +210,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
             <option>Other</option>
           </select>
         </div>
+
         <div>
-          <label>Book format</label>
+          <label for="bookType">Book format</label>
           <select id="bookType">
             <option value="ebook">Ebook</option>
             <option value="audiobook">Audiobook</option>
@@ -130,11 +222,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
       <div class="grid">
         <div>
-          <label>Price</label>
+          <label for="price">Price</label>
           <input id="price" type="number" min="0" step="0.01" placeholder="0.00">
         </div>
+
         <div>
-          <label>Currency</label>
+          <label for="currency">Currency</label>
           <select id="currency">
             <option value="USD">USD</option>
             <option value="ZWG">ZWG</option>
@@ -142,11 +235,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
         </div>
       </div>
 
-      <label>Book cover image *</label>
-      <input id="cover" type="file" accept="image/png,image/jpeg,image/webp">
-      <img id="coverPreview" class="cover-preview" alt="Cover preview">
+      <label for="cover">Book cover image *</label>
+      <input id="cover" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      <p class="file-note">JPG, PNG or WebP. Maximum 5 MB.</p>
+      <img id="coverPreview" class="cover-preview" alt="Book cover preview">
 
-      <label>Publication status</label>
+      <label for="ebookFile">Digital book file (PDF or EPUB)</label>
+      <input id="ebookFile" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip">
+      <p class="file-note">Maximum 50 MB. Stored privately and not publicly downloadable.</p>
+
+      <label for="published">Publication status</label>
       <select id="published">
         <option value="true">Publish immediately</option>
         <option value="false">Save as draft</option>
@@ -156,39 +254,57 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <button type="submit" id="saveButton">Add book</button>
         <button type="button" class="secondary hidden" id="cancelEdit">Cancel edit</button>
       </div>
+
     </form>
 
     <div id="dashboardMessage"></div>
   </div>
 
+  <!-- CATALOGUE -->
   <div class="panel">
     <h2>Your books</h2>
     <p class="subtitle" id="bookCount">Loading catalogue...</p>
     <div id="bookList"></div>
   </div>
+
 </section>
 </main>
 
 <script>
+/* SUPABASE CONNECTION */
+
 const SUPABASE_URL = "https://sjasmblwgseepcloahdr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3EQjW0YfFWoLeWoe5DQDOw_FtsT3RPm";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_3EQjW0YfFWoLeWoe5DQDOw_FtsT3RPm";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
 const $ = id => document.getElementById(id);
 
 let editingBookId = null;
 let currentCoverUrl = "";
 let selectedCover = null;
+let selectedEbook = null;
+let existingBookFilePath = "";
+
+/* MESSAGES */
 
 function setMessage(text, error = false) {
   $("dashboardMessage").textContent = text;
-  $("dashboardMessage").style.color = error ? "var(--red)" : "var(--green)";
+  $("dashboardMessage").style.color =
+    error ? "var(--red)" : "var(--green)";
 }
 
 function showLogin() {
   $("dashboard").classList.add("hidden");
   $("loginSection").classList.remove("hidden");
 }
+
+/* AUTHENTICATION AND ADMIN CHECK */
 
 async function checkAdmin() {
   const { data: { user }, error } = await db.auth.getUser();
@@ -207,27 +323,36 @@ async function checkAdmin() {
   if (adminError || !data) {
     await db.auth.signOut();
     showLogin();
-    $("message").textContent = "This account is not authorised.";
+    $("message").textContent =
+      "This account is not authorised to access the dashboard.";
     return;
   }
 
   $("loginSection").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
+
   await loadBooks();
 }
 
+/* LOAD BOOKS */
+
 async function loadBooks() {
   $("bookList").textContent = "Loading books...";
-  const { data, error } = await db.from("books")
-    .select("id,title,author,cover_url,price,currency,genre,published,book_type,description")
+  $("bookCount").textContent = "Loading catalogue...";
+
+  const { data, error } = await db
+    .from("books")
+    .select("id,title,author,cover_url,price,currency,genre,published,book_type,description,file_path")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("bookList").textContent = error.message;
+    $("bookList").textContent = "Could not load books: " + error.message;
     return;
   }
 
-  $("bookCount").textContent = `${data.length} book(s) in your catalogue`;
+  $("bookCount").textContent =
+    `${data.length} book(s) in your catalogue`;
+
   $("bookList").innerHTML = "";
 
   if (!data.length) {
@@ -244,19 +369,28 @@ async function loadBooks() {
     img.alt = "Book cover";
 
     const info = document.createElement("div");
+
     const title = document.createElement("h3");
-    title.textContent = book.title;
+    title.textContent = book.title || "Untitled";
+
     const author = document.createElement("p");
-    author.textContent = "By " + book.author;
+    author.textContent = "By " + (book.author || "Unknown");
+
     const genre = document.createElement("p");
     genre.textContent = book.genre || "General";
+
     const status = document.createElement("div");
     status.className = "status";
-    status.textContent = book.published ? "Published" : "Draft";
+
+    status.textContent =
+      (book.published ? "Published" : "Draft") +
+      (book.file_path ? " · Ebook file uploaded" : " · No ebook file");
+
     info.append(title, author, genre, status);
 
     const action = document.createElement("div");
     action.className = "book-action";
+
     const price = document.createElement("p");
     price.textContent = Number(book.price) > 0
       ? `${book.currency || "USD"} ${book.price}`
@@ -277,15 +411,21 @@ async function loadBooks() {
 
     buttons.append(edit, remove);
     action.append(price, buttons);
+
     item.append(img, info, action);
     $("bookList").append(item);
   });
 }
 
+/* EDIT BOOK */
+
 function startEdit(book) {
   editingBookId = book.id;
+
   currentCoverUrl = book.cover_url || "";
   selectedCover = null;
+  selectedEbook = null;
+  existingBookFilePath = book.file_path || "";
 
   $("formHeading").textContent = "Edit book";
   $("saveButton").textContent = "Save changes";
@@ -299,57 +439,109 @@ function startEdit(book) {
   $("price").value = book.price ?? 0;
   $("currency").value = book.currency || "USD";
   $("published").value = String(book.published);
-  $("cover").value = "";
 
-  $("coverPreview").style.display = currentCoverUrl ? "block" : "none";
+  $("cover").value = "";
+  $("ebookFile").value = "";
+
+  $("coverPreview").style.display =
+    currentCoverUrl ? "block" : "none";
+
   $("coverPreview").src = currentCoverUrl;
 
-  window.scrollTo({top:0, behavior:"smooth"});
+  setMessage(
+    existingBookFilePath
+      ? "Existing ebook file will be retained unless you upload a replacement."
+      : "No ebook file is currently attached."
+  );
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+/* RESET FORM */
 
 function resetForm() {
   editingBookId = null;
   currentCoverUrl = "";
   selectedCover = null;
+  selectedEbook = null;
+  existingBookFilePath = "";
+
   $("bookForm").reset();
+
   $("coverPreview").style.display = "none";
   $("coverPreview").src = "";
+
   $("formHeading").textContent = "Add a new book";
   $("saveButton").textContent = "Add book";
   $("cancelEdit").classList.add("hidden");
+
   setMessage("");
 }
 
 $("cancelEdit").onclick = resetForm;
 
+/* COVER SELECTION */
+
 $("cover").addEventListener("change", event => {
-  selectedCover = event.target.files[0] || null;
+  const file = event.target.files[0] || null;
+  selectedCover = file;
 
-  if (selectedCover) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedCover.type)) {
-      selectedCover = null;
-      event.target.value = "";
-      setMessage("Please select a JPG, PNG or WebP image.", true);
-      return;
-    }
+  if (!file) return;
 
-    if (selectedCover.size > 5 * 1024 * 1024) {
-      selectedCover = null;
-      event.target.value = "";
-      setMessage("The cover image must be 5 MB or smaller.", true);
-      return;
-    }
-
-    $("coverPreview").src = URL.createObjectURL(selectedCover);
-    $("coverPreview").style.display = "block";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    selectedCover = null;
+    event.target.value = "";
+    setMessage("Please select a JPG, PNG or WebP cover image.", true);
+    return;
   }
+
+  if (file.size > 5 * 1024 * 1024) {
+    selectedCover = null;
+    event.target.value = "";
+    setMessage("The cover image must be 5 MB or smaller.", true);
+    return;
+  }
+
+  const previewUrl = URL.createObjectURL(file);
+  $("coverPreview").src = previewUrl;
+  $("coverPreview").style.display = "block";
 });
+
+/* EBOOK SELECTION */
+
+$("ebookFile").addEventListener("change", event => {
+  const file = event.target.files[0] || null;
+  selectedEbook = file;
+
+  if (!file) return;
+
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  if (!["pdf", "epub"].includes(extension)) {
+    selectedEbook = null;
+    event.target.value = "";
+    setMessage("Please upload a PDF or EPUB file.", true);
+    return;
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    selectedEbook = null;
+    event.target.value = "";
+    setMessage("Your ebook must be 50 MB or smaller.", true);
+    return;
+  }
+
+  setMessage("Ebook selected: " + file.name);
+});
+
+/* UPLOAD COVER TO PUBLIC BUCKET */
 
 async function uploadCover(file) {
   const extension = file.name.split(".").pop().toLowerCase();
-  const path = `${crypto.randomUUID()}.${extension}`;
+  const path = `covers/${crypto.randomUUID()}.${extension}`;
 
-  const { error } = await db.storage.from("book-covers")
+  const { error } = await db.storage
+    .from("book-covers")
     .upload(path, file, {
       cacheControl: "3600",
       upsert: false,
@@ -358,26 +550,62 @@ async function uploadCover(file) {
 
   if (error) throw error;
 
-  const { data } = db.storage.from("book-covers").getPublicUrl(path);
+  const { data } = db.storage
+    .from("book-covers")
+    .getPublicUrl(path);
+
   return data.publicUrl;
 }
+
+/* UPLOAD EBOOK TO PRIVATE BUCKET */
+
+async function uploadEbook(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  const path = `ebooks/${crypto.randomUUID()}.${extension}`;
+
+  const contentType = extension === "pdf"
+    ? "application/pdf"
+    : "application/epub+zip";
+
+  const { error } = await db.storage
+    .from("digital-books")
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType
+    });
+
+  if (error) throw error;
+
+  return path;
+}
+
+/* SAVE OR UPDATE BOOK */
 
 $("bookForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const button = $("saveButton");
   button.disabled = true;
-  setMessage("Saving book...");
 
   try {
+    setMessage("Preparing your book...");
+
     let coverUrl = currentCoverUrl;
+    let ebookPath = existingBookFilePath;
 
     if (selectedCover) {
+      setMessage("Uploading cover image...");
       coverUrl = await uploadCover(selectedCover);
     }
 
+    if (selectedEbook) {
+      setMessage("Uploading private ebook file...");
+      ebookPath = await uploadEbook(selectedEbook);
+    }
+
     if (!coverUrl) {
-      throw new Error("Please select a book cover image.");
+      throw new Error("Please upload a book cover image.");
     }
 
     const book = {
@@ -389,6 +617,7 @@ $("bookForm").addEventListener("submit", async event => {
       price: Number($("price").value || 0),
       currency: $("currency").value,
       cover_url: coverUrl,
+      file_path: ebookPath || null,
       published: $("published").value === "true"
     };
 
@@ -396,20 +625,32 @@ $("bookForm").addEventListener("submit", async event => {
       throw new Error("Title and author are required.");
     }
 
+    setMessage("Saving book information...");
+
     let result;
 
     if (editingBookId) {
-      result = await db.from("books")
+      result = await db
+        .from("books")
         .update(book)
         .eq("id", editingBookId);
     } else {
-      result = await db.from("books").insert(book);
+      result = await db
+        .from("books")
+        .insert(book);
     }
 
     if (result.error) throw result.error;
 
-    setMessage(editingBookId ? "Book updated successfully!" : "Book added successfully!");
+    const wasEditing = Boolean(editingBookId);
+
     resetForm();
+    setMessage(
+      wasEditing
+        ? "Book updated successfully!"
+        : "Book added successfully!"
+    );
+
     await loadBooks();
 
   } catch (error) {
@@ -419,12 +660,21 @@ $("bookForm").addEventListener("submit", async event => {
   }
 });
 
+/* DELETE BOOK */
+
 async function deleteBook(id, title) {
-  if (!confirm(`Delete "${title}" from your catalogue? This cannot be undone.`)) return;
+  const confirmed = confirm(
+    `Delete "${title}" from your catalogue? This cannot be undone.`
+  );
+
+  if (!confirmed) return;
 
   setMessage("Deleting book...");
 
-  const { error } = await db.from("books").delete().eq("id", id);
+  const { error } = await db
+    .from("books")
+    .delete()
+    .eq("id", id);
 
   if (error) {
     setMessage(error.message, true);
@@ -435,8 +685,11 @@ async function deleteBook(id, title) {
   await loadBooks();
 }
 
+/* LOGIN */
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
+
   $("loginButton").disabled = true;
   $("message").textContent = "Signing in...";
 
@@ -455,6 +708,8 @@ $("loginForm").addEventListener("submit", async event => {
   await checkAdmin();
 });
 
+/* LOGOUT AND REFRESH */
+
 $("logoutButton").onclick = async () => {
   await db.auth.signOut();
   showLogin();
@@ -463,10 +718,15 @@ $("logoutButton").onclick = async () => {
 $("refreshButton").onclick = loadBooks;
 
 db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) showLogin();
+  if (event === "SIGNED_OUT" || !session) {
+    showLogin();
+  }
 });
+
+/* INITIALISE */
 
 checkAdmin();
 </script>
+
 </body>
 </html>
