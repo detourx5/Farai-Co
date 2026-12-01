@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
+<meta name="description" content="Farai & Co. — Discover ebooks and audiobooks.">
+<title>Farai & Co. | Discover Your Next Story</title>
+<style>
+:root{--bg:#080b09;--surface:#111713;--surface2:#17211a;--green:#1ed760;--green2:#16b950;--white:#f5f7f5;--muted:#9aa69d;--border:#26322a;--danger:#ff7777}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;padding:30px 22px;background:#050705;border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px;margin:2px 0 48px}
+.logo span{color:var(--green)}
+.nav-label{font-size:10px;color:#758078;font-weight:800;letter-spacing:1.8px;margin:0 0 14px 10px}
+.nav a{display:flex;gap:13px;align-items:center;padding:13px 12px;margin:4px 0;border-radius:9px;color:#aeb8b0;font-size:14px;font-weight:650}
+.nav a:hover,.nav a.active{background:#152019;color:#fff}
+.nav a.active{box-shadow:inset 3px 0 var(--green)}
+.sidebar-note{margin-top:auto;color:#758078;font-size:12px;line-height:1.7}
+main{margin-left:235px;padding:0 42px 110px;max-width:1600px}
+.topbar{height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.search-wrap{position:relative;width:min(460px,60%)}
+.search-wrap input{width:100%;padding:13px 18px 13px 43px;background:#151c17;border:1px solid var(--border);border-radius:30px;color:white;outline:none}
+.search-wrap input:focus{border-color:var(--green)}
+.search-icon{position:absolute;left:16px;top:12px;color:var(--muted)}
+.top-actions{display:flex;gap:10px}
+.action-btn{border:1px solid var(--border);background:#151c17;color:white;border-radius:25px;padding:11px 16px}
+.action-btn:hover{border-color:var(--green)}
+.hero{min-height:310px;border-radius:20px;padding:48px 52px;display:flex;align-items:center;overflow:hidden;position:relative;background:radial-gradient(circle at 85% 40%,#214b2d 0,#13271a 27%,#101913 60%,#101510 100%);border:1px solid #24372a}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff16;border-radius:50%;right:9%;top:15px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}
+.hero-content{position:relative;z-index:1;max-width:580px}
+.eyebrow{color:var(--green);font-size:11px;font-weight:850;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(34px,4vw,56px);line-height:1.06;letter-spacing:-2px;margin:15px 0}
+.hero p{color:#c1ccc4;line-height:1.7;max-width:470px;font-size:15px}
+.primary-btn{border:0;border-radius:25px;background:var(--green);color:#071009;padding:13px 22px;font-weight:850;margin-top:12px}
+.primary-btn:hover{background:#56ed86}
+.section{padding-top:42px;scroll-margin-top:20px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}
+.section h2{font-size:25px;letter-spacing:-.6px;margin:0}
+.section-sub{color:var(--muted);font-size:13px;margin-top:7px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 22px}
+.filter{background:#141b16;color:#bac4bc;border:1px solid var(--border);border-radius:20px;padding:9px 15px;font-size:12px;font-weight:750}
+.filter.active,.filter:hover{background:var(--green);color:#071009;border-color:var(--green)}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:22px}
+.book-card{min-width:0;background:transparent;cursor:pointer}
+.book-card:hover .cover{transform:translateY(-5px);box-shadow:0 14px 35px #0009}
+.cover{width:100%;aspect-ratio:3/4.25;object-fit:cover;border-radius:9px;background:#1a241d;box-shadow:0 8px 20px #0006;transition:.2s}
+.cover-placeholder{width:100%;aspect-ratio:3/4.25;border-radius:9px;background:linear-gradient(145deg,#1d3324,#101510);display:grid;place-items:center;color:var(--green);font-size:34px}
+.book-title{font-size:14px;font-weight:800;line-height:1.4;margin:12px 0 5px}
+.book-author{font-size:12px;color:var(--muted)}
+.book-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+.book-price{font-size:11px;color:#c3cec6}
+.book-type{font-size:10px;color:var(--green);text-transform:uppercase;font-weight:800;letter-spacing:.8px}
+.status{padding:24px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.6}
+.status.error{border-color:#704343;color:#ffaaaa}
+.status.hidden{display:none}
+.audio-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:25px;color:var(--muted);line-height:1.7}
+footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-size:12px;color:#77837a}
+.player{position:fixed;bottom:0;left:235px;right:0;height:68px;background:#101611;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;z-index:4}
+.player-title{font-size:12px;font-weight:750}.player-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.player button{border:0;border-radius:50%;width:38px;height:38px;background:var(--green);font-size:15px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111913;border:1px solid var(--border);border-radius:17px;padding:26px;position:relative}
+.close{position:absolute;right:17px;top:14px;background:#202b23;border:0;color:white;width:32px;height:32px;border-radius:50%;font-size:18px}
+.modal-book{display:grid;grid-template-columns:180px 1fr;gap:24px;padding-top:15px}
+.modal-book img{width:100%;aspect-ratio:3/4.25;object-fit:cover;border-radius:8px}
+.modal h3{font-size:23px;line-height:1.25;margin:5px 35px 8px 0}
+.modal p{font-size:13px;line-height:1.7;color:#b8c4bb}
+.modal .primary-btn{margin-top:10px}
+.cart-row{display:flex;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid var(--border);font-size:13px}
+.remove-btn{background:none;border:0;color:var(--danger);font-size:12px}
+.empty-cart{color:var(--muted);padding:20px 0;font-size:13px}
+@media(max-width:900px){.sidebar{width:190px;padding:25px 15px}main{margin-left:190px;padding:0 25px 100px}.player{left:190px}.hero{padding:35px}}
+@media(max-width:650px){.sidebar{position:static;width:auto;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid var(--border);display:block}.logo{margin:0;font-size:19px}.nav{display:flex;gap:5px;margin-top:12px}.nav-label,.sidebar-note{display:none}.nav a{padding:9px 10px;font-size:12px;flex:1;justify-content:center}.nav a span{display:none}main{margin:0;padding:0 17px 100px}.topbar{height:72px}.search-wrap{width:100%}.top-actions .account-btn{display:none}.hero{min-height:270px;padding:28px 24px}.hero h1{font-size:37px}.hero:after{right:-100px}.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.section{padding-top:32px}.player{left:0;padding:0 18px}.modal-book{grid-template-columns:110px 1fr;gap:15px}.modal{padding:20px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">FARAI <span>&</span> CO.</div>
+  <div class="nav-label">YOUR LIBRARY</div>
+  <nav class="nav">
+    <a class="active" href="#home">⌂ <span>Discover</span></a>
+    <a href="#explore">▤ <span>Collection</span></a>
+    <a href="#ebooks">▣ <span>Ebooks</span></a>
+    <a href="#audiobooks">♫ <span>Audiobooks</span></a>
+  </nav>
+  <div class="sidebar-note">Stories worth discovering.<br>Ideas worth keeping.</div>
+</aside>
+
+<main id="home">
+  <header class="topbar">
+    <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Search books, authors or genres..." aria-label="Search books"></div>
+    <div class="top-actions">
+      <button class="action-btn account-btn" type="button" onclick="alert('Account features are coming soon.')">Account</button>
+      <button class="action-btn" type="button" onclick="openBag()">Bag <span id="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">THE FARAI & CO. COLLECTION</div>
+      <h1>Every story opens a new world.</h1>
+      <p>Discover thoughtful reads, fresh perspectives and ideas that stay with you long after the final page.</p>
+      <button class="primary-btn" type="button" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})">Explore the collection</button>
+    </div>
+  </section>
+
+  <section class="section" id="explore">
+    <div class="section-head"><div><h2>Explore the collection</h2><div class="section-sub">A growing library of ideas and stories.</div></div></div>
+    <div class="filters" id="filters">
+      <button class="filter active" data-genre="All" type="button">All books</button>
+      <button class="filter" data-genre="Personal Growth" type="button">Personal growth</button>
+      <button class="filter" data-genre="Psychology" type="button">Psychology</button>
+      <button class="filter" data-genre="Fiction" type="button">Fiction</button>
+      <button class="filter" data-genre="Business" type="button">Business</button>
+    </div>
+    <div id="catalogue-status" class="status">Loading the Farai & Co. catalogue…</div>
+    <div class="book-grid" id="all-books"></div>
+  </section>
+
+  <section class="section" id="ebooks">
+    <div class="section-head"><div><h2>Ebooks</h2><div class="section-sub">Read at your own pace, wherever you are.</div></div></div>
+    <div class="book-grid" id="ebook-books"></div>
+  </section>
+
+  <section class="section" id="audiobooks">
+    <div class="section-head"><div><h2>Audiobooks</h2><div class="section-sub">Listen to stories and ideas on the move.</div></div></div>
+    <div class="audio-panel" id="audio-content">Audiobooks are coming to Farai & Co. We’re preparing the listening experience.</div>
+  </section>
+
+  <footer>© <span id="year"></span> Farai & Co. All rights reserved.</footer>
+</main>
+
+<div class="player">
+  <div><div class="player-title">Farai & Co.</div><div class="player-sub">Your next story is waiting.</div></div>
+  <button type="button" aria-label="Audiobook player" onclick="playAudio()">▶</button>
+</div>
+
+<div class="modal-backdrop" id="book-modal" onclick="backdropClose(event,'book-modal')">
+  <div class="modal"><button class="close" type="button" onclick="closeModal('book-modal')">×</button><div id="book-details"></div></div>
+</div>
+<div class="modal-backdrop" id="bag-modal" onclick="backdropClose(event,'bag-modal')">
+  <div class="modal"><button class="close" type="button" onclick="closeModal('bag-modal')">×</button><h2>Your bag</h2><div id="bag-items"></div><p id="bag-note">Checkout and payment will be enabled soon.</p></div>
+</div>
+
+<script>
+/* Farai & Co. public catalogue connection.
+   The publishable key is intended for browser use. Keep RLS enabled in Supabase.
+   Never place a service_role key or payment secret in this file. */
+const SUPABASE_URL = "https://sjasmblwgseepcloahdr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3EQjW0YfFWoLeWoe5DQDOw_FtsT3RPm";
+const BOOKS_ENDPOINT = `${SUPABASE_URL}/rest/v1/books?select=id,title,author,description,cover_url,price,currency,book_type,genre,published,created_at&published=eq.true&order=created_at.desc`;
+
+const fallbackBooks = [
+  {id:"fallback-1",title:"You Live Everyday and Die Once",author:"Tinotenda Mutangadura",genre:"Personal Growth",price:0,currency:"USD",type:"ebook",cover:"you-live-everyday-and-die-once.jpg",description:"A reflective book about authenticity, fear, confidence, boundaries, personal growth and learning to live intentionally. A reminder that life is limited and that every day matters."},
+  {id:"fallback-2",title:"Boredom: Why Nothing Is Ever Enough",author:"Tinotenda Mutangadura",genre:"Psychology",price:0,currency:"USD",type:"ebook",cover:"boredom-why-nothing-is-ever-enough.png",description:"An exploration of boredom, dissatisfaction and the human tendency to keep searching for something more. A thoughtful look at why nothing sometimes feels enough and what that restlessness can reveal."}
+];
+
+let books = [];
+let activeGenre = "All";
+let cart = loadCart();
+
+function loadCart(){
+  try { const saved = JSON.parse(localStorage.getItem("farai_cart") || "[]"); return Array.isArray(saved) ? saved : []; }
+  catch(e){ return []; }
+}
+function saveCart(){
+  try { localStorage.setItem("farai_cart", JSON.stringify(cart)); } catch(e){ console.warn("Cart could not be saved in this browser.",e); }
+}
+function safeText(value){ return String(value ?? ""); }
+function formatPrice(book){
+  const amount = Number(book.price || 0);
+  if (!Number.isFinite(amount) || amount <= 0) return "Price to be announced";
+  return `${safeText(book.currency || "USD")} ${amount.toFixed(2)}`;
+}
+function normalizeBook(row){
+  return {
+    id: row.id,
+    title: row.title || "Untitled",
+    author: row.author || "Unknown author",
+    genre: row.genre || "General",
+    price: Number(row.price || 0),
+    currency: row.currency || "USD",
+    type: String(row.book_type || "ebook").toLowerCase(),
+    cover: row.cover_url || "",
+    description: row.description || "More information about this book will be available soon."
+  };
+}
+function escapeHTML(value){
+  return safeText(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function coverMarkup(book, extraClass="cover"){
+  const src = book.cover || "";
+  if (!src) return `<div class="cover-placeholder">F&amp;C</div>`;
+  return `<img class="${extraClass}" src="${escapeHTML(src)}" alt="${escapeHTML(book.title)} cover" onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;>F&amp;amp;C</div>'">`;
+}
+function makeBook(book){
+  return `<article class="book-card" role="button" tabindex="0" onclick="openBook('${encodeURIComponent(String(book.id))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBook('${encodeURIComponent(String(book.id))}')}">
+    ${coverMarkup(book)}
+    <div class="book-title">${escapeHTML(book.title)}</div>
+    <div class="book-author">${escapeHTML(book.author)}</div>
+    <div class="book-meta"><span class="book-price">${escapeHTML(formatPrice(book))}</span><span class="book-type">${escapeHTML(book.type)}</span></div>
+  </article>`;
+}
+function renderBooks(){
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const filtered = books.filter(book => {
+    const matchesGenre = activeGenre === "All" || String(book.genre).toLowerCase() === activeGenre.toLowerCase();
+    const matchesSearch = !query || [book.title,book.author,book.genre].join(" ").toLowerCase().includes(query);
+    return matchesGenre && matchesSearch;
+  });
+  document.getElementById("all-books").innerHTML = filtered.length ? filtered.map(makeBook).join("") : `<div class="status" style="grid-column:1/-1">No books match your search.</div>`;
+  const ebooks = books.filter(book => book.type !== "audiobook");
+  document.getElementById("ebook-books").innerHTML = ebooks.length ? ebooks.map(makeBook).join("") : `<div class="status">No ebooks are available yet.</div>`;
+}
+async function loadBooks(){
+  const status = document.getElementById("catalogue-status");
+  status.textContent = "Loading the Farai & Co. catalogue…";
+  status.className = "status";
+  try{
+    const response = await fetch(BOOKS_ENDPOINT,{
+      method:"GET",
+      headers:{
+        "apikey":SUPABASE_PUBLISHABLE_KEY,
+        "Authorization":`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        "Accept":"application/json"
+      },
+      cache:"no-store"
+    });
+    if(!response.ok){
+      const detail = await response.text();
+      throw new Error(`Supabase returned ${response.status}: ${detail}`);
+    }
+    const rows = await response.json();
+    if(!Array.isArray(rows)) throw new Error("The catalogue response was not a list.");
+    books = rows.map(normalizeBook);
+    if(books.length === 0){
+      status.textContent = "Your Supabase connection is working, but no published books were returned. Check that both books have published set to true.";
+      status.className = "status";
+    } else {
+      status.className = "status hidden";
+    }
+    renderBooks();
+  }catch(error){
+    console.error("Farai & Co. catalogue error:",error);
+    books = fallbackBooks;
+    status.textContent = "We couldn't reach the live catalogue just now, so we're showing the two saved preview books. Check the Supabase URL, publishable key and public SELECT policy. Details: " + error.message;
+    status.className = "status error";
+    renderBooks();
+  }
+}
+function findBook(encodedId){
+  let id;
+  try{id=decodeURIComponent(encodedId);}catch(e){id=encodedId;}
+  return books.find(book => String(book.id) === String(id)) || cart.find(book => String(book.id) === String(id));
+}
+function openBook(encodedId){
+  const book = findBook(encodedId);
+  if(!book) return;
+  document.getElementById("book-details").innerHTML = `<div class="modal-book">
+    <div>${coverMarkup(book,"")}</div>
+    <div><div class="eyebrow">${escapeHTML(book.genre)}</div><h3>${escapeHTML(book.title)}</h3><div class="book-author">${escapeHTML(book.author)}</div><p>${escapeHTML(book.description)}</p><div class="book-price">${escapeHTML(formatPrice(book))}</div><button class="primary-btn" type="button" onclick="addToBag('${encodeURIComponent(String(book.id))}')">Add to bag</button></div>
+  </div>`;
+  document.getElementById("book-modal").classList.add("open");
+}
+function addToBag(encodedId){
+  const book = findBook(encodedId);
+  if(!book) return;
+  if(!cart.some(item => String(item.id) === String(book.id))) cart.push(book);
+  saveCart(); updateCart(); closeModal("book-modal"); openBag();
+}
+function updateCart(){
+  document.getElementById("cart-count").textContent = cart.length;
+}
+function openBag(){
+  const target = document.getElementById("bag-items");
+  if(!cart.length){
+    target.innerHTML = `<div class="empty-cart">Your bag is empty. Explore the collection and add a book you like.</div>`;
+  }else{
+    target.innerHTML = cart.map((book,index)=>`<div class="cart-row"><div><strong>${escapeHTML(book.title)}</strong><div class="book-author">${escapeHTML(book.author)}</div><div class="book-price" style="margin-top:6px">${escapeHTML(formatPrice(book))}</div></div><button class="remove-btn" type="button" onclick="removeFromBag(${index})">Remove</button></div>`).join("");
+  }
+  document.getElementById("bag-modal").classList.add("open");
+}
+function removeFromBag(index){
+  cart.splice(index,1);saveCart();updateCart();openBag();
+}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function backdropClose(event,id){if(event.target.id===id)closeModal(id);}
+function playAudio(){alert("Audiobook playback is coming soon.");}
+document.getElementById("filters").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-genre]");
+  if(!button)return;
+  activeGenre=button.dataset.genre;
+  document.querySelectorAll(".filter").forEach(item=>item.classList.toggle("active",item===button));
+  renderBooks();
+});
+document.getElementById("search").addEventListener("input",renderBooks);
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeModal("book-modal");closeModal("bag-modal");}});
+document.getElementById("year").textContent=new Date().getFullYear();
+updateCart();
+loadBooks();
+</script>
+</body>
+</html>
