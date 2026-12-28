@@ -8,6 +8,7 @@
 <meta name="description" content="Farai & Co. — A free digital library for stories, ideas and discovery.">
 <title>Farai & Co. | A Home for Readers</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#080b09;
@@ -303,6 +304,24 @@ footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-si
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* READER EXPERIENCE */
+.reader-shell{margin-top:22px;border-top:1px solid var(--border);padding-top:18px}
+.reader-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.reader-actions button,.reader-actions a{border:1px solid var(--border);border-radius:22px;padding:10px 15px;background:#17211a;color:#f5f7f5;font-size:12px;font-weight:750}
+.reader-actions .reader-primary{background:var(--green);color:#071009;border-color:var(--green)}
+.reader-panel{margin-top:16px;padding:15px;background:#0b100c;border:1px solid var(--border);border-radius:12px}
+.reader-panel input,.reader-panel textarea{width:100%;background:#080e0a;color:white;border:1px solid var(--border);border-radius:8px;padding:11px;margin:7px 0 12px}
+.reader-panel textarea{min-height:78px;resize:vertical}
+.reader-panel label{display:block;font-size:11px;color:var(--muted)}
+.reader-status{font-size:12px;color:var(--muted);line-height:1.6;white-space:pre-wrap}
+.reader-frame{width:100%;height:70vh;min-height:480px;border:1px solid var(--border);border-radius:10px;background:#fff;margin-top:15px}
+#epub-viewer{height:70vh;min-height:480px;background:#fff;color:#111;margin-top:15px;border-radius:10px;overflow:hidden}
+.comment-item{padding:12px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.6}
+.comment-item strong{color:#fff}
+.comment-item small{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:650px){.reader-frame,#epub-viewer{height:62vh;min-height:390px}}
+
 </style>
 </head>
 
@@ -462,6 +481,7 @@ footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-si
   <div class="modal">
     <button class="close" type="button" onclick="closeModal('book-modal')">×</button>
     <div id="book-details"></div>
+    <div id="reader-area" class="reader-shell"></div>
   </div>
 </div>
 
@@ -469,6 +489,27 @@ footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-si
 /* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://sjasmblwgseepcloahdr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3EQjW0YfFWoLeWoe5DQDOw_FtsT3RPm";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let activeReaderBook = null;
+let epubBookInstance = null;
+let readerAuthMode = "signin";
+
+function getReaderKey(){
+  let key = localStorage.getItem("farai_reader_key");
+  if(!key){
+    key = crypto.randomUUID();
+    localStorage.setItem("farai_reader_key", key);
+  }
+  return key;
+}
+function currentUser(){
+  return supabaseClient.auth.getUser().then(({data}) => data.user || null);
+}
+function readerMessage(message, isError=false){
+  const el = document.getElementById("reader-status");
+  if(el){ el.textContent = message; el.style.color = isError ? "#ff9999" : "var(--muted)"; }
+}
 
 const BOOKS_ENDPOINT =
 `${SUPABASE_URL}/rest/v1/books?select=id,title,author,description,cover_url,book_type,genre,published,created_at&published=eq.true&order=created_at.desc`;
@@ -523,7 +564,8 @@ function normalizeBook(row){
     type:String(row.book_type || "ebook").toLowerCase(),
     cover:row.cover_url || "",
     description:row.description || "More information about this book will be available soon.",
-    createdAt:row.created_at || ""
+    createdAt:row.created_at || "",
+    filePath:row.file_path || null
   };
 }
 
@@ -755,10 +797,11 @@ function findBook(encodedId){
   return books.find(book => String(book.id) === String(id));
 }
 
-function openBook(encodedId){
+async function openBook(encodedId){
   const book = findBook(encodedId);
   if(!book) return;
-
+  activeReaderBook = book;
+  if(epubBookInstance){ try{epubBookInstance.destroy();}catch(e){} epubBookInstance=null; }
   document.getElementById("book-details").innerHTML = `
     <div class="modal-book">
       <div>${coverMarkup(book,"")}</div>
@@ -767,15 +810,160 @@ function openBook(encodedId){
         <h3>${escapeHTML(book.title)}</h3>
         <div class="book-author">${escapeHTML(book.author)}</div>
         <p>${escapeHTML(book.description)}</p>
-        <div class="reader-note" style="margin-top:14px">
-          <strong>Free to read</strong>
-          The Farai & Co. reading room is being prepared. Online and offline reading will be introduced in the next stage.
-        </div>
+        <div class="reader-note"><strong>Free to read</strong>Open the reader below. You can browse without an account. An account is needed to like and comment.</div>
       </div>
+    </div>`;
+  document.getElementById("reader-area").innerHTML = `
+    <div class="reader-actions">
+      <button class="reader-primary" type="button" id="start-reading">Open book</button>
+      <button type="button" id="like-book">♡ Like <span id="like-count"></span></button>
+      <button type="button" id="toggle-auth">Sign in / Create account</button>
     </div>
-  `;
-
+    <div id="reader-status" class="reader-status">The book reader will load when you select Open book.</div>
+    <div id="reader-auth" class="reader-panel" hidden>
+      <strong id="auth-heading">Reader account</strong>
+      <label for="reader-email">Email address</label><input id="reader-email" type="email" autocomplete="email">
+      <label for="reader-password">Password</label><input id="reader-password" type="password" autocomplete="current-password">
+      <div class="reader-actions">
+        <button class="reader-primary" id="reader-auth-submit" type="button">Sign in</button>
+        <button id="reader-auth-switch" type="button">Create account</button>
+        <button id="reader-signout" type="button" hidden>Sign out</button>
+      </div>
+      <div class="reader-status" id="auth-status"></div>
+    </div>
+    <div id="reader-content"></div>
+    <div class="reader-panel">
+      <strong>Reader comments</strong>
+      <div id="comment-list" class="reader-status">Loading comments…</div>
+      <div id="comment-form" hidden>
+        <label for="reader-comment">Write a comment or review</label>
+        <textarea id="reader-comment" maxlength="2000" placeholder="Share your thoughts about this book"></textarea>
+        <button class="reader-primary" id="post-comment" type="button">Post comment</button>
+      </div>
+    </div>`;
   document.getElementById("book-modal").classList.add("open");
+  document.getElementById("start-reading").onclick = () => startReading(book);
+  document.getElementById("like-book").onclick = () => toggleLike(book);
+  document.getElementById("toggle-auth").onclick = () => {
+    const panel=document.getElementById("reader-auth");
+    panel.hidden=!panel.hidden;
+    refreshReaderAuth();
+  };
+  document.getElementById("reader-auth-submit").onclick = submitReaderAuth;
+  document.getElementById("reader-auth-switch").onclick = () => {
+    readerAuthMode = readerAuthMode === "signin" ? "signup" : "signin";
+    document.getElementById("reader-auth-submit").textContent = readerAuthMode === "signin" ? "Sign in" : "Create account";
+    document.getElementById("reader-auth-switch").textContent = readerAuthMode === "signin" ? "Create account" : "I already have an account";
+  };
+  document.getElementById("reader-signout").onclick = async () => { await supabaseClient.auth.signOut(); refreshReaderAuth(); };
+  document.getElementById("post-comment").onclick = () => postComment(book);
+  await loadEngagement(book);
+  await refreshReaderAuth();
+}
+
+async function startReading(book){
+  const target = document.getElementById("reader-content");
+  target.innerHTML = "";
+  if(!book.filePath){ readerMessage("The catalogue entry does not have a digital book file attached yet.", true); return; }
+  readerMessage("Opening your book…");
+  try{
+    const {data,error} = await supabaseClient.storage.from("digital-books").createSignedUrl(book.filePath, 3600);
+    if(error) throw error;
+    const url = data.signedUrl;
+    const extension = String(book.filePath).split(".").pop().toLowerCase();
+    if(extension === "pdf"){
+      target.innerHTML = `<iframe class="reader-frame" title="${escapeHTML(book.title)} reader"></iframe>`;
+      target.querySelector("iframe").src = url + "#toolbar=1&navpanes=0";
+    }else if(extension === "epub"){
+      target.innerHTML = `<div class="reader-actions"><button id="epub-prev">← Previous</button><button id="epub-next">Next →</button></div><div id="epub-viewer"></div>`;
+      if(!window.ePub){
+        await new Promise((resolve,reject)=>{
+          const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+        });
+      }
+      epubBookInstance = window.ePub(url);
+      const rendition = epubBookInstance.renderTo("epub-viewer",{width:"100%",height:"100%",spread:"none"});
+      await rendition.display();
+      document.getElementById("epub-prev").onclick=()=>rendition.prev();
+      document.getElementById("epub-next").onclick=()=>rendition.next();
+    }else{ throw new Error("This file format is not supported by the online reader."); }
+    readerMessage("Book opened. Enjoy reading.");
+    await recordRead(book);
+  }catch(error){ console.error(error); readerMessage("We couldn't open this book: " + error.message, true); }
+}
+
+async function recordRead(book){
+  const sessionKey = `farai_read_${book.id}`;
+  if(sessionStorage.getItem(sessionKey)) return;
+  const {error} = await supabaseClient.rpc("record_book_read",{p_book_id:book.id,p_reader_key:getReaderKey()});
+  if(error){
+    console.warn("Read tracking is not installed or available:", error.message);
+    readerMessage("Book opened. Reading statistics will appear after the database setup script has been applied.");
+    return;
+  }
+  sessionStorage.setItem(sessionKey,"1");
+}
+
+async function refreshReaderAuth(){
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  const signout=document.getElementById("reader-signout");
+  const authButton=document.getElementById("reader-auth-submit");
+  const form=document.getElementById("comment-form");
+  if(signout) signout.hidden=!user;
+  if(authButton) authButton.hidden=!!user;
+  if(form) form.hidden=!user;
+  const status=document.getElementById("auth-status");
+  if(status) status.textContent=user ? `Signed in as ${user.email}` : "Sign in or create a free account to like and comment.";
+}
+async function submitReaderAuth(){
+  const email=document.getElementById("reader-email").value.trim();
+  const password=document.getElementById("reader-password").value;
+  const status=document.getElementById("auth-status");
+  if(!email || password.length<6){status.textContent="Enter a valid email and a password of at least 6 characters.";return;}
+  const result = readerAuthMode==="signup" ? await supabaseClient.auth.signUp({email,password}) : await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error){status.textContent=result.error.message;return;}
+  status.textContent=readerAuthMode==="signup" ? "Account created. Check your email if confirmation is enabled, then sign in." : "Signed in successfully.";
+  await refreshReaderAuth();
+  if(activeReaderBook) await loadEngagement(activeReaderBook);
+}
+async function loadEngagement(book){
+  try{
+    const [{count:likes,error:likeError},{data:comments,error:commentError}] = await Promise.all([
+      supabaseClient.from("book_likes").select("id",{count:"exact",head:true}).eq("book_id",book.id),
+      supabaseClient.from("book_comments").select("id,comment,created_at,user_id").eq("book_id",book.id).eq("status","visible").order("created_at",{ascending:false}).limit(30)
+    ]);
+    if(likeError) throw likeError;
+    document.getElementById("like-count").textContent = `(${likes || 0})`;
+    if(commentError) throw commentError;
+    document.getElementById("comment-list").innerHTML = comments.length ? comments.map(c=>`<div class="comment-item"><div>${escapeHTML(c.comment)}</div><small>${new Date(c.created_at).toLocaleDateString()}</small></div>`).join("") : "No comments yet. Be the first to share a thought.";
+    const {data:{user}} = await supabaseClient.auth.getUser();
+    const {data:mine} = user ? await supabaseClient.from("book_likes").select("id").eq("book_id",book.id).eq("user_id",user.id).maybeSingle() : {data:null};
+    const likeButton=document.getElementById("like-book");
+    if(likeButton) likeButton.innerHTML = `${mine ? "♥ Liked" : "♡ Like"} <span id="like-count">(${likes || 0})</span>`;
+  }catch(error){
+    document.getElementById("comment-list").textContent="Engagement features will be available after the database setup script has been applied.";
+    document.getElementById("like-count").textContent="";
+  }
+}
+async function toggleLike(book){
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(!user){document.getElementById("reader-auth").hidden=false;readerMessage("Please sign in or create a free account to like this book.");return;}
+  const {data:existing,error:findError}=await supabaseClient.from("book_likes").select("id").eq("book_id",book.id).eq("user_id",user.id).maybeSingle();
+  if(findError){readerMessage("Likes are not available until the database setup is applied.",true);return;}
+  const result=existing ? await supabaseClient.from("book_likes").delete().eq("id",existing.id) : await supabaseClient.from("book_likes").insert({book_id:book.id,user_id:user.id});
+  if(result.error){readerMessage(result.error.message,true);return;}
+  await loadEngagement(book);
+}
+async function postComment(book){
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(!user){readerMessage("Please sign in before commenting.",true);return;}
+  const comment=document.getElementById("reader-comment").value.trim();
+  if(comment.length<2){readerMessage("Please write a little more before posting.",true);return;}
+  const {error}=await supabaseClient.from("book_comments").insert({book_id:book.id,user_id:user.id,comment,status:"visible"});
+  if(error){readerMessage(error.message,true);return;}
+  document.getElementById("reader-comment").value="";
+  readerMessage("Your comment has been posted.");
+  await loadEngagement(book);
 }
 
 function showMembershipNotice(){
@@ -785,6 +973,7 @@ function showMembershipNotice(){
 /* MODALS AND AUDIO */
 function closeModal(id){
   document.getElementById(id).classList.remove("open");
+  if(id==="book-modal" && epubBookInstance){try{epubBookInstance.destroy();}catch(e){} epubBookInstance=null;}
 }
 
 function backdropClose(event,id){
@@ -853,6 +1042,10 @@ document.addEventListener("keydown",event => {
     }
   });
 })();
+
+supabaseClient.auth.onAuthStateChange(() => {
+  if(activeReaderBook && document.getElementById("reader-auth")) refreshReaderAuth();
+});
 
 /* START WEBSITE */
 document.getElementById("year").textContent = new Date().getFullYear();
