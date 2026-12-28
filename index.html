@@ -21,7 +21,13 @@
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:25px}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:32px;
+  -webkit-overflow-scrolling:touch;
+}
+html:focus-within{scroll-behavior:smooth}
+section[id]{scroll-margin-top:28px}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif;overflow-x:hidden}
 button,input{font:inherit}
 button{cursor:pointer}
@@ -61,8 +67,6 @@ main{margin-left:235px;padding:0 42px 110px;max-width:1600px}
 .top-actions{display:flex;gap:10px}
 .action-btn{border:1px solid var(--border);background:#151c17;color:white;border-radius:25px;padding:11px 16px;transition:all .3s ease}
 .action-btn:hover{border-color:var(--green);transform:translateY(-2px)}
-
-/* BASKET */
 
 /* HERO */
 .hero{
@@ -214,7 +218,7 @@ footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-si
 
 /* MOBILE */
 @media(max-width:650px){
-  html{scroll-padding-top:15px}
+  html{scroll-padding-top:18px}
   body{padding-bottom:145px}
   main{margin:0;padding:0 16px 35px;width:100%}
   .sidebar{
@@ -236,8 +240,6 @@ footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--border);font-si
   .search-icon{left:13px;top:11px;width:17px;height:17px}
   .top-actions{gap:5px}
   .top-actions .account-btn{display:inline-block;padding:9px 12px;font-size:11px;white-space:nowrap}
-  .basket-btn{padding:10px;gap:6px}
-  .basket-btn>span:nth-child(2){display:none}
   .hero{min-height:310px;padding:30px 23px;border-radius:15px}
   .hero:before{inset:-10px;background-position:center,70% center,92% center;background-size:cover,auto 85%,auto 85%;opacity:.6;filter:blur(6px)}
   .hero:after{width:150px;height:150px;right:-45px;top:75px}
@@ -832,6 +834,25 @@ document.addEventListener("keydown",event => {
     closeModal("book-modal");
   }
 });
+
+/* REMOVE LEGACY SHOPPING UI */
+(function removeLegacyShoppingUI(){
+  const selectors = [
+    ".basket-btn", ".cart-btn", ".shopping-cart", ".shopping-bag",
+    "#cart", "#basket", "#shopping-cart", "#shopping-bag",
+    "[data-action='add-to-bag']", "[data-action='add-to-cart']"
+  ];
+  document.querySelectorAll(selectors.join(",")).forEach(element => element.remove());
+
+  // Catch older buttons whose labels were hard-coded rather than given a class.
+  document.querySelectorAll("button, a").forEach(element => {
+    const label = (element.innerText || element.getAttribute("aria-label") || "")
+      .replace(/\s+/g, " ").trim().toLowerCase();
+    if (/^(add to bag|add to cart|shopping cart|view cart|my bag|my cart|checkout)(\b|$)/.test(label)) {
+      element.remove();
+    }
+  });
+})();
 
 /* START WEBSITE */
 document.getElementById("year").textContent = new Date().getFullYear();
