@@ -129,6 +129,31 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .book img{width:58px;height:80px}
   .book .book-action{grid-column:2}
 }
+
+.dash-nav{display:flex;gap:9px;flex-wrap:wrap;margin:25px 0}
+.dash-nav button.active{background:var(--green);color:#10160c;border-color:var(--green)}
+.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:19px;min-width:0}
+.metric span{font-size:12px;color:var(--muted);display:block}
+.metric strong{display:block;font-size:30px;margin:12px 0 5px;color:var(--green)}
+.metric small{font-size:10px;color:var(--muted)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.activity-chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:8px;align-items:end;min-height:150px;padding:20px 0 0}
+.activity-day{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;height:130px}
+.activity-bar{width:100%;max-width:34px;min-height:3px;background:var(--green);border-radius:5px 5px 0 0}
+.activity-day small{font-size:9px;color:var(--muted);white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.analytics-table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+.analytics-table th,.analytics-table td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border)}
+.analytics-table th{font-size:11px;color:var(--muted);font-weight:600}
+.comment-card{border-bottom:1px solid var(--border);padding:16px 0}
+.comment-card p{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
+.comment-meta{font-size:11px;color:var(--muted);margin:5px 0 10px}
+.comment-actions{display:flex;gap:8px;flex-wrap:wrap}
+.comment-actions button{padding:8px 11px;font-size:11px}
+.empty-state{padding:20px;color:var(--muted);font-size:13px}
+@media(max-width:900px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.metric-grid{grid-template-columns:1fr 1fr}.metric strong{font-size:24px}.activity-chart{gap:3px}.activity-day small{font-size:8px}.section-heading{align-items:flex-start}}
 </style>
 </head>
 
@@ -176,6 +201,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
   </div>
 
+  <nav class="dash-nav">
+    <button class="secondary active" data-view="overview">Overview</button>
+    <button class="secondary" data-view="analytics">Book analytics</button>
+    <button class="secondary" data-view="comments">Comments & reviews</button>
+    <button class="secondary" data-view="catalogue">Manage books</button>
+  </nav>
+  <section id="view-overview" class="dash-view">
+    <div class="metric-grid">
+      <article class="metric"><span>Total books</span><strong id="metric-books">—</strong><small>Published and draft</small></article>
+      <article class="metric"><span>Total reads</span><strong id="metric-reads">—</strong><small>Reader sessions recorded</small></article>
+      <article class="metric"><span>Unique readers</span><strong id="metric-readers">—</strong><small>Estimated browsers and accounts</small></article>
+      <article class="metric"><span>Total likes</span><strong id="metric-likes">—</strong><small>Reader appreciation</small></article>
+      <article class="metric"><span>Comments</span><strong id="metric-comments">—</strong><small>Visible and hidden</small></article>
+    </div>
+    <div class="panel"><div class="section-heading"><div><h2>Reading activity</h2><p class="subtitle">Daily recorded reading sessions over the last 14 days.</p></div><button class="secondary" id="analyticsRefresh">Refresh analytics</button></div><div id="activity-chart" class="activity-chart"></div></div>
+    <div class="panel"><h2>Popular books</h2><p class="subtitle">Ranked by recorded reads.</p><div id="popular-books"></div></div>
+  </section>
+  <section id="view-analytics" class="dash-view hidden"><div class="panel"><h2>Book performance</h2><p class="subtitle">Reads, unique readers, likes and comments for every book.</p><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Book</th><th>Reads</th><th>Unique readers</th><th>Likes</th><th>Comments</th></tr></thead><tbody id="book-analytics"></tbody></table></div></div></section>
+  <section id="view-comments" class="dash-view hidden"><div class="panel"><div class="section-heading"><div><h2>Reader comments</h2><p class="subtitle">Review, hide or delete comments.</p></div><button class="secondary" id="commentsRefresh">Refresh</button></div><div id="admin-comments"></div></div></section>
+  <section id="view-catalogue" class="dash-view">
   <!-- BOOK FORM -->
   <div class="panel">
 
@@ -220,20 +265,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
         </div>
       </div>
 
-      <div class="grid">
-        <div>
-          <label for="price">Price</label>
-          <input id="price" type="number" min="0" step="0.01" placeholder="0.00">
-        </div>
-
-        <div>
-          <label for="currency">Currency</label>
-          <select id="currency">
-            <option value="USD">USD</option>
-            <option value="ZWG">ZWG</option>
-          </select>
-        </div>
-      </div>
+      <input id="price" type="hidden" value="0">
+      <input id="currency" type="hidden" value="USD">
 
       <label for="cover">Book cover image *</label>
       <input id="cover" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
@@ -266,6 +299,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <p class="subtitle" id="bookCount">Loading catalogue...</p>
     <div id="bookList"></div>
   </div>
+  </section>
 
 </section>
 </main>
@@ -350,6 +384,7 @@ async function loadBooks() {
     return;
   }
 
+  adminBooksCache = data;
   $("bookCount").textContent =
     `${data.length} book(s) in your catalogue`;
 
@@ -392,9 +427,7 @@ async function loadBooks() {
     action.className = "book-action";
 
     const price = document.createElement("p");
-    price.textContent = Number(book.price) > 0
-      ? `${book.currency || "USD"} ${book.price}`
-      : "Price not set";
+    price.textContent = "Free to read";
 
     const buttons = document.createElement("div");
     buttons.className = "actions";
@@ -415,6 +448,7 @@ async function loadBooks() {
     item.append(img, info, action);
     $("bookList").append(item);
   });
+  await loadAnalytics();
 }
 
 /* EDIT BOOK */
@@ -614,7 +648,7 @@ $("bookForm").addEventListener("submit", async event => {
       description: $("description").value.trim(),
       genre: $("genre").value,
       book_type: $("bookType").value,
-      price: Number($("price").value || 0),
+      price: 0,
       currency: $("currency").value,
       cover_url: coverUrl,
       file_path: ebookPath || null,
@@ -722,6 +756,57 @@ db.auth.onAuthStateChange((event, session) => {
     showLogin();
   }
 });
+
+
+/* ADMIN ANALYTICS AND MODERATION */
+let adminBooksCache = [];
+let analyticsCache = {reads:[],likes:[],comments:[]};
+function switchDashboardView(name){
+  document.querySelectorAll(".dash-view").forEach(v=>v.classList.add("hidden"));
+  const view=document.getElementById("view-"+name); if(view)view.classList.remove("hidden");
+  document.querySelectorAll(".dash-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+}
+document.querySelectorAll(".dash-nav button").forEach(button=>button.addEventListener("click",()=>switchDashboardView(button.dataset.view)));
+function escapeAdmin(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadAnalytics(){
+  const ids=adminBooksCache.map(b=>b.id);
+  $("metric-books").textContent=String(adminBooksCache.length);
+  if(!ids.length){["metric-reads","metric-readers","metric-likes","metric-comments"].forEach(id=>$(id).textContent="0");$("book-analytics").innerHTML="";$("popular-books").innerHTML='<div class="empty-state">No books to analyse yet.</div>';return;}
+  const [reads,likes,comments]=await Promise.all([
+    db.from("book_reads").select("id,book_id,reader_key,user_id,created_at").in("book_id",ids),
+    db.from("book_likes").select("id,book_id,user_id,created_at").in("book_id",ids),
+    db.from("book_comments").select("id,book_id,user_id,comment,status,created_at").in("book_id",ids).order("created_at",{ascending:false})
+  ]);
+  const err=[reads,likes,comments].find(x=>x.error);
+  if(err){setMessage("Analytics tables are not ready. Run farai-setup.sql in Supabase SQL Editor. "+err.error.message,true);return;}
+  analyticsCache={reads:reads.data||[],likes:likes.data||[],comments:comments.data||[]};
+  const allReads=analyticsCache.reads;
+  const unique=new Set(allReads.map(r=>r.user_id?"u:"+r.user_id:"a:"+r.reader_key).filter(Boolean));
+  $("metric-reads").textContent=allReads.length.toLocaleString();
+  $("metric-readers").textContent=unique.size.toLocaleString();
+  $("metric-likes").textContent=analyticsCache.likes.length.toLocaleString();
+  $("metric-comments").textContent=analyticsCache.comments.length.toLocaleString();
+  const rows=adminBooksCache.map(book=>{
+    const br=allReads.filter(x=>String(x.book_id)===String(book.id));
+    const bu=new Set(br.map(r=>r.user_id?"u:"+r.user_id:"a:"+r.reader_key).filter(Boolean));
+    return {book,reads:br.length,unique:bu.size,likes:analyticsCache.likes.filter(x=>String(x.book_id)===String(book.id)).length,comments:analyticsCache.comments.filter(x=>String(x.book_id)===String(book.id)).length};
+  }).sort((a,b)=>b.reads-a.reads);
+  $("book-analytics").innerHTML=rows.map(x=>`<tr><td><strong>${escapeAdmin(x.book.title)}</strong><br><span class="subtitle">${escapeAdmin(x.book.author||"")}</span></td><td>${x.reads}</td><td>${x.unique}</td><td>${x.likes}</td><td>${x.comments}</td></tr>`).join("");
+  $("popular-books").innerHTML=rows.slice(0,5).map((x,i)=>`<div class="book"><div style="color:var(--green);font-weight:800">#${i+1}</div><div><h3>${escapeAdmin(x.book.title)}</h3><p>${x.reads} reads · ${x.likes} likes · ${x.comments} comments</p></div></div>`).join("")||'<div class="empty-state">No reading activity recorded yet.</div>';
+  renderActivity(allReads);renderAdminComments();setMessage("Analytics updated.");
+}
+function renderActivity(reads){
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString(undefined,{day:"numeric",month:"short"}),count:reads.filter(r=>String(r.created_at).slice(0,10)===key).length});}
+  const max=Math.max(1,...days.map(d=>d.count));
+  $("activity-chart").innerHTML=days.map(d=>`<div class="activity-day" title="${d.label}: ${d.count} reads"><div class="activity-bar" style="height:${Math.max(3,d.count/max*100)}%"></div><small>${d.label}</small></div>`).join("");
+}
+function renderAdminComments(){
+  const byId=new Map(adminBooksCache.map(b=>[String(b.id),b]));
+  $("admin-comments").innerHTML=analyticsCache.comments.length?analyticsCache.comments.map(c=>`<article class="comment-card"><strong>${escapeAdmin(byId.get(String(c.book_id))?.title||"Book")}</strong><div class="comment-meta">${new Date(c.created_at).toLocaleString()} · ${escapeAdmin(c.status)}</div><p>${escapeAdmin(c.comment)}</p><div class="comment-actions">${c.status==="hidden"?`<button class="secondary" onclick="moderateComment('${c.id}','visible')">Restore</button>`:`<button class="secondary" onclick="moderateComment('${c.id}','hidden')">Hide</button>`}<button class="danger" onclick="deleteComment('${c.id}')">Delete</button></div></article>`).join(""):'<div class="empty-state">No comments have been posted yet.</div>';
+}
+async function moderateComment(id,status){const {error}=await db.from("book_comments").update({status}).eq("id",id);if(error){setMessage(error.message,true);return;}setMessage(status==="hidden"?"Comment hidden.":"Comment restored.");await loadAnalytics();}
+async function deleteComment(id){if(!confirm("Permanently delete this comment?"))return;const {error}=await db.from("book_comments").delete().eq("id",id);if(error){setMessage(error.message,true);return;}setMessage("Comment deleted.");await loadAnalytics();}
+$("analyticsRefresh").onclick=loadAnalytics;$("commentsRefresh").onclick=loadAnalytics;
 
 /* INITIALISE */
 
